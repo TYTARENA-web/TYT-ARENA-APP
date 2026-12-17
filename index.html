@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TYT Arena - Free Fire Tournament</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: #111625;
+      --card2: #171e31;
+      --neon: #ff5722;
+      --neon2: #ff9800;
+      --cyan: #00e5ff;
+      --green: #00e676;
+      --red: #ff1744;
+      --text: #f3f6ff;
+      --muted: #9aa5c4;
+      --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; font-family: inherit; border: none; outline: none; transition: 0.2s; }
+    button:active { transform: scale(0.97); }
+    input, select, textarea { font-family: inherit; background: #0b101d; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; width: 100%; font-size: 14px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+
+    /* Navbar */
+    .navbar { position: sticky; top: 0; z-index: 100; background: rgba(7,9,15,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; color: #fff; }
+    .brand span { color: var(--neon); }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
+    .btn-primary { background: linear-gradient(135deg, var(--neon), var(--neon2)); color: #fff; }
+    .btn-cyan { background: var(--cyan); color: #051018; }
+    .btn-green { background: var(--green); color: #041a0d; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, #1b1226, #0d1b2a); border: 1px solid rgba(255,87,34,0.35); border-radius: 18px; padding: 24px 18px; text-align: center; margin-bottom: 20px; }
+    .hero h1 { font-size: 26px; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+    .timer-box { display: inline-flex; gap: 10px; background: rgba(0,0,0,0.45); padding: 10px 18px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 16px; }
+    .t-unit { min-width: 52px; }
+    .t-unit b { display: block; font-size: 22px; color: var(--cyan); }
+    .t-unit span { font-size: 11px; color: var(--muted); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+    /* Alert Bar */
+    .alert-bar { background: rgba(255,23,68,0.12); border: 1px solid rgba(255,23,68,0.4); color: #ffd1da; padding: 12px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 20px; }
+
+    /* Highlights */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .card h2, .card h3 { margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .badge-orange { background: rgba(255,152,0,0.2); color: #ffb74d; }
+    .badge-green { background: rgba(0,230,118,0.2); color: #69f0ae; }
+    .badge-red { background: rgba(255,23,68,0.2); color: #ff8a80; }
+    .badge-cyan { background: rgba(0,229,255,0.18); color: #80d8ff; }
+
+    /* Match Cards */
+    .match-card { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: var(--card2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .match-stats { list-style: none; font-size: 14px; color: var(--muted); display: grid; gap: 6px; }
+    .match-stats b { color: var(--text); }
+
+    /* Chat & Verification */
+    .section-title { font-size: 20px; margin: 22px 0 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .chat-box { height: 320px; overflow-y: auto; background: #0a0f1c; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .pinned-bar { background: rgba(255,152,0,0.16); border: 1px solid var(--neon2); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; display: none; justify-content: space-between; align-items: center; gap: 8px; }
+    .msg { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 13px; }
+    .msg.admin-msg { border-color: var(--neon2); background: rgba(255,152,0,0.08); }
+    .msg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
+    .msg-head b { color: #fff; }
+    .thumb { width: 110px; max-height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; cursor: zoom-in; display: block; }
+
+    /* Modals */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 500; display: none; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+    .modal.active { display: flex; }
+    .modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; position: relative; }
+    .close-btn { position: absolute; top: 12px; right: 14px; background: transparent; color: var(--muted); font-size: 22px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+
+    /* QR Box */
+    .qr-wrap { text-align: center; background: #fff; padding: 12px; border-radius: 12px; margin: 10px auto; max-width: 240px; }
+    .qr-wrap img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .qr-fallback { color: #111; font-size: 12px; padding: 14px 6px; display: none; }
+
+    /* Lightbox */
+    #lightboxModal img { max-width: 95vw; max-height: 85vh; border-radius: 10px; border: 2px solid var(--cyan); }
+
+    /* Toast */
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--cyan); color: #051018; font-weight: 700; padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 999; display: none; box-shadow: 0 4px 18px rgba(0,0,0,0.4); }
+
+    footer { text-align: center; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="brand">🔥 <span>TYT</span> Arena</div>
+    <div class="nav-btns">
+      <button class="btn btn-outline btn-sm" onclick="openModal('rulesModal')">📜 नियम</button>
+      <button class="btn btn-green btn-sm" onclick="openWhatsApp('नमस्ते TYT Arena, मुझे सपोर्ट चाहिए।')">💬 WhatsApp</button>
+      <button class="btn btn-outline btn-sm" id="userBtn" onclick="openModal('authModal')">👤 लॉगिन</button>
+      <button class="btn btn-primary btn-sm" id="adminNavBtn" onclick="toggleAdminAuth()">🛡️ Admin</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="badge badge-orange" style="margin-bottom:8px;">OFFICIAL FREE FIRE TOURNAMENT</div>
+      <h1>खेलेगा इंडिया, जीतेगा इंडिया 🏆</h1>
+      <p>Play Store का ऑफिशियल गेम ज़रूरी • हैकर और फर्जी पेमेंट पर सख्त बैन</p>
+      <div class="timer-box">
+        <div class="t-unit"><b id="tHours">00</b><span>घंटे</span></div>
+        <div class="t-unit"><b id="tMins">45</b><span>मिनट</span></div>
+        <div class="t-unit"><b id="tSecs">00</b><span>सेकंड</span></div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="scrollToEl('matchesSec')">🎮 अभी जॉइन करें</button>
+        <button class="btn btn-cyan" onclick="scrollToEl('verifySec')">✅ UID वेरिफिकेशन बॉक्स</button>
+        <button class="btn btn-outline" onclick="copyText('9411237714', 'WhatsApp नंबर कॉपी हो गया!')">📋 नंबर कॉपी: 9411237714</button>
+      </div>
+    </section>
+
+    <div class="alert-bar">
+      ⚠️ <b>ज़रूरी चेतावनी:</b> केवल असली पेमेंट ही मान्य होगा जो सीधे वॉलेट/बैंक में आएगा। थर्ड-पार्टी ऐप या फर्जी स्क्रीनशॉट से धोखाधड़ी करने वालों को सीधे <b>Reject</b> और <b>UID Permanent Ban</b> कर दिया जाएगा।
+    </div>
+
+    <!-- Highlights -->
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge badge-orange">Today's MVP (Top Killer)</span>
+        <h3 style="margin-top:6px;">🔥 अभी अगला स्टार कौन?</h3>
+        <p style="color:var(--muted); font-size:13px;">सबसे ज़्यादा किल करने वाले प्लेयर का नाम और फोटो यहाँ हाईलाइट होगा। <b>3+ किल करने वाले हारने वाले प्लेयर को अगली फ्री एंट्री मिलेगी!</b></p>
+      </div>
+      <div class="card">
+        <span class="badge badge-cyan">Referral Bonus</span>
+        <h3 style="margin-top:6px;">👥 दोस्त को जोड़ो, छूट पाओ</h3>
+        <p style="color:var(--muted); font-size:13px;">अपने 2 दोस्तों को टूर्नामेंट में जॉइन कराएं और WhatsApp पर प्रूफ भेजकर अगली एंट्री में बोनस/छूट पाएं।</p>
+      </div>
+    </div>
+
+    <!-- Matches -->
+    <div class="section-title" id="matchesSec">
+      <span>🎮 आज के टूर्नामेंट मैच</span>
+      <span class="badge badge-green">Slots Open</span>
+    </div>
+    <div class="grid-3">
+      <div class="match-card">
+        <div>
+          <span class="badge badge-orange">SOLO</span>
+          <h3 style="margin:6px 0;">Bermuda Solo Clash</h3>
+          <ul class="match-stats">
+            <li>एंट्री फीस: <b>₹10</b></li>
+            <li>Booyah प्राइज़: <b>₹500 तक</b></li>
+            <li>पर किल: <b>₹30</b> (3+ किल पर फ्री एंट्री)</li>
+          </ul>
+        </div>
+        <button class="btn btn-primary" onclick="openJoinModal('Solo', 10)">जॉइन करें (₹10)</button>
+      </div>
+
+      <div class="match-card">
+        <div>
+          <span class="badge badge-cyan">DUO</span>
+          <h3 style="margin:6px 0;">Bermuda Duo Battle</h3>
+          <ul class="match-stats">
+            <li>एंट्री फीस: <b>₹20</b></li>
+            <li>Booyah प्राइज़: <b>₹300–₹400</b></li>
+            <li>पर किल: <b>₹30</b></li>
+          </ul>
+        </div>
+        <button class="btn btn-primary" onclick="openJoinModal('Duo', 20)">जॉइन करें (₹20)</button>
+      </div>
+
+      <div class="match-card">
+        <div>
+          <span class="badge badge-green">SQUAD</span>
+          <h3 style="margin:6px 0;">Bermuda Full Squad</h3>
+          <ul class="match-stats">
+            <li>एंट्री फीस: <b>₹30</b></li>
+            <li>Booyah प्राइज़: <b>₹300</b></li>
+            <li>पर किल: <b>₹30</b></li>
+          </ul>
+        </div>
+        <button class="btn btn-primary" onclick="openJoinModal('Squad', 30)">जॉइन करें (₹30)</button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Live Area -->
+    <div class="grid-2" id="verifySec">
+      <!-- Chat Style UID + UTR + Screenshot Verification Box -->
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">
+          <span>✅ UID + UTR वेरिफिकेशन बॉक्स</span>
+          <span id="adminBadge1" class="badge badge-green hidden">ADMIN ON</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">पेमेंट के बाद अपनी UID, UTR और स्क्रीनशॉट यहाँ डालें। फोटो पर क्लिक करने पर वह बड़ी खुलेगी।</p>
+        <div class="chat-box" id="verifyList"></div>
+        <form onsubmit="submitVerification(event)">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="text" id="vUid" placeholder="Free Fire UID" required>
+            <input type="text" id="vUtr" placeholder="UTR / Transaction ID" required>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="file" id="vFile" accept="image/*" style="flex:1; padding:6px;">
+            <button type="submit" class="btn btn-cyan">भेजें (Verify)</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Waiting Room Chat -->
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">
+          <span>💬 लाइव वेटिंग रूम चैट</span>
+          <span id="adminBadge2" class="badge badge-orange hidden">AUTO-PIN ON</span>
+        </div>
+        <div class="pinned-bar" id="pinnedBar">
+          <div>📌 <b>पिन मैसेज:</b> <span id="pinnedText"></span></div>
+          <button class="btn btn-outline btn-sm hidden" id="unpinBtn" onclick="unpinChat()">हटाएं</button>
+        </div>
+        <div class="chat-box" id="chatList"></div>
+        <form onsubmit="sendChatMessage(event)" style="display:flex; gap:8px;">
+          <input type="text" id="chatInput" placeholder="मैसेज लिखें... (Admin का मैसेज ऑटो-पिन होगा)" required>
+          <button type="submit" class="btn btn-primary">भेजें</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3+ Kill Free Entry Claim -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="section-title" style="margin-top:0;">
+        <span>🎁 3+ किल फ्री एंट्री क्लेम (हारने वालों के लिए)</span>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">अगर आप मैच हार गए लेकिन <b>3 या ज़्यादा किल</b> किए हैं, तो कस्टम मैप वाली मैच हिस्ट्री का स्क्रीनशॉट अपलोड करें। Admin चेक करके फ्री एंट्री अप्रूव करेंगे।</p>
+      <form onsubmit="submitKillClaim(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end;">
+        <div>
+          <label style="font-size:12px; color:var(--muted);">आपकी Free Fire UID</label>
+          <input type="text" id="kUid" placeholder="UID डालें" required>
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--muted);">कितने किल किए?</label>
+          <input type="number" id="kCount" min="3" placeholder="कम से कम 3" required>
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--muted);">हिस्ट्री स्क्रीनशॉट</label>
+          <input type="file" id="kFile" accept="image/*" style="padding:6px;" required>
+        </div>
+        <button type="submit" class="btn btn-green" style="height:40px;">फ्री एंट्री क्लेम करें</button>
+      </form>
+      <div id="killClaimsList" style="margin-top:12px; display:grid; gap:8px;"></div>
+    </div>
+
+    <!-- Support Buttons -->
+    <div class="card" style="text-align:center;">
+      <h3 style="margin-bottom:10px;">📞 डायरेक्ट WhatsApp सपोर्ट (9411237714)</h3>
+      <div class="hero-actions">
+        <button class="btn btn-green" onclick="openWhatsApp('नमस्ते, मुझे टूर्नामेंट में हैकर रिपोर्ट करना है।')">🚨 हैकर रिपोर्ट</button>
+        <button class="btn btn-primary" onclick="openWhatsApp('नमस्ते, मैंने Booyah निकाला है। प्राइज़ क्लेम करना है।')">🏆 Booyah क्लेम</button>
+        <button class="btn btn-cyan" onclick="openWhatsApp('नमस्ते, मेरा टूर्नामेंट फीडबैक: ')">⭐ फीडबैक भेजें</button>
+        <button class="btn btn-outline" onclick="copyText('9411237714', 'WhatsApp नंबर कॉपी हो गया!')">📋 नंबर कॉपी करें</button>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-links">
+        <button class="btn btn-outline btn-sm" onclick="openModal('rulesModal')">नियम / पॉलिसी</button>
+        <button class="btn btn-outline btn-sm" onclick="openModal('adminModal')">Admin Panel (PIN: 1234)</button>
+      </div>
+      <p>© 2026 TYT Arena • सभी टूर्नामेंट Play Store के ऑफिशियल गेम में खेले जाते हैं।</p>
+    </footer>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+      <h2 style="margin-bottom:6px;">👤 अकाउंट लॉगिन करें</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">बिना किसी एरर के तुरंत लॉगिन करें या गेस्ट के रूप में खेलें।</p>
+      <div class="form-group">
+        <label>आपका नाम (In-Game Name)</label>
+        <input type="text" id="authName" placeholder="जैसे: TYT_Warrior">
+      </div>
+      <div class="form-group">
+        <label>मोबाइल नंबर या Email</label>
+        <input type="text" id="authContact" placeholder="98xxxxxxxx या email@gmail.com">
+      </div>
+      <div style="display:grid; gap:8px; margin-top:12px;">
+        <button class="btn btn-primary" onclick="loginUser('Google')">🔵 Google से लॉगिन करें</button>
+        <button class="btn btn-cyan" onclick="loginUser('Facebook')">📘 Facebook से लॉगिन करें</button>
+        <button class="btn btn-green" onclick="loginUser('Phone')">📱 Phone Number से लॉगिन करें</button>
+        <button class="btn btn-outline" onclick="loginUser('Guest')">👤 Guest अकाउंट से आगे बढ़ें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join & Payment Modal -->
+  <div class="modal" id="joinModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('joinModal')">&times;</button>
+      <h2 id="joinTitle">🎮 मैच जॉइन करें</h2>
+      <p id="joinFeeText" style="color:var(--neon2); font-weight:700; margin-bottom:10px;"></p>
+      
+      <div id="joinFormWrap">
+        <div class="qr-wrap">
+          <img src="qr.jpg" alt="UPI QR Code" id="qrImg" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';">
+          <div class="qr-fallback" id="qrFallback">
+            <b>qr.jpg नहीं मिली!</b><br>अपनी क्रॉप की हुई QR फोटो का नाम <b>qr.jpg</b> रखकर इसी फोल्डर में सेव करें।
+          </div>
+        </div>
+        <p style="font-size:12px; color:#ff8a80; text-align:center; margin-bottom:10px;">⚠️ फर्जी/थर्ड-पार्टी पेमेंट स्वीकार नहीं होगा।</p>
+        <form onsubmit="submitJoinForm(event)">
+          <div class="form-group">
+            <label>Free Fire Name (IGN)</label>
+            <input type="text" id="jIgn" placeholder="इन-गेम नाम" required>
+          </div>
+          <div class="form-group">
+            <label>Free Fire UID (चेक होगा)</label>
+            <input type="text" id="jUid" placeholder="UID नंबर" required>
+          </div>
+          <div class="form-group">
+            <label>आपका WhatsApp नंबर (अनिवार्य)</label>
+            <input type="tel" id="jWa" placeholder="10 अंकों का WhatsApp नंबर" required>
+          </div>
+          <div class="form-group">
+            <label>UTR / Transaction ID</label>
+            <input type="text" id="jUtr" placeholder="पेमेंट का 12 अंकों वाला UTR" required>
+          </div>
+          <div class="form-group">
+            <label>पेमेंट स्क्रीनशॉट</label>
+            <input type="file" id="jFile" accept="image/*" style="padding:6px;">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">✅ सबमिट और कन्फर्म करें</button>
+        </form>
+      </div>
+
+      <div id="joinSuccessWrap" class="hidden" style="text-align:center;">
+        <h3 style="color:var(--green); margin-bottom:8px;">✅ पेमेंट कन्फर्मेशन प्रोसेस में है!</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          अब अपना <b>पेमेंट स्क्रीनशॉट</b> लेने के बाद नीचे दिए WhatsApp बटन पर क्लिक करके हमें ज़रूर भेजें, ताकि हमें पता चले कि आपने परचेज़ किया है।<br><br>
+          जब तक एक कस्टम चल रहा है, तब तक वेट करें। जैसे ही टीम पूरी हो जाएगी, आपको <b>Room ID और Password</b> दे दिया जाएगा।
+        </p>
+        <div style="display:grid; gap:8px;">
+          <button class="btn btn-green" id="sendWaConfirmBtn">💬 WhatsApp पर स्क्रीनशॉट भेजें</button>
+          <button class="btn btn-cyan" id="copyWaMsgBtn">📋 पूरा मैसेज कॉपी करें</button>
+          <button class="btn btn-outline" onclick="copyText('9411237714', 'WhatsApp नंबर कॉपी हो गया!')">📞 नंबर कॉपी: 9411237714</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal" id="rulesModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('rulesModal')">&times;</button>
+      <h2 style="margin-bottom:10px;">📜 टूर्नामेंट के नियम (आसान भाषा में)</h2>
+      <ul style="font-size:14px; color:var(--muted); padding-left:18px; display:grid; gap:8px;">
+        <li><b>ऑफिशियल गेम ज़रूरी:</b> केवल Play Store वाला असली Free Fire ही चलेगा।</li>
+        <li><b>हैक / पैनल / ग्लिच बिल्कुल मना:</b> पकड़े जाने पर कोई पैसा वापस नहीं मिलेगा और UID हमेशा के लिए बैन होगी। शक होने पर डिवाइस चेक होगा।</li>
+        <li><b>हैकर से हारने पर:</b> अगर किसी हैकर ने आपको मारा है, तो आपको अगली बार <b>फ्री रजिस्ट्रेशन</b> मिलेगा।</li>
+        <li><b>PC / Emulator मना है:</b> सिर्फ मोबाइल प्लेयर ही खेलेंगे।</li>
+        <li><b>गाड़ी / कैंपिंग / टीम-अप मना:</b> गेम में गाड़ी नहीं चलानी है और टीम-अप नहीं करना है।</li>
+        <li><b>बॉम्ब (Grenade) अलाउड:</b> ग्रेनेड यूज़ करना पूरी तरह अलाउड है!</li>
+        <li><b>फर्जी पेमेंट रोक:</b> थर्ड-पार्टी या फेक स्क्रीनशॉट वालों को सीधा Reject व Ban किया जाएगा।</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal" id="adminModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+      <h2 style="margin-bottom:10px;">🛡️ एडमिन पैनल</h2>
+      <div id="adminLoginBox">
+        <div class="form-group">
+          <label>Admin PIN डालें (डिफ़ॉल्ट: 1234)</label>
+          <input type="password" id="adminPinInput" placeholder="PIN डालें">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="verifyAdminPin()">अनलॉक करें</button>
+      </div>
+      <div id="adminControlsBox" class="hidden">
+        <div class="badge badge-green" style="margin-bottom:10px;">Admin Mode Active है!</div>
+        <div class="form-group">
+          <label>🚫 हैकर UID को परमानेंट बैन करें</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="banUidInput" placeholder="हैकर की UID डालें">
+            <button class="btn btn-red" onclick="addBanUid()">बैन करें</button>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <b style="font-size:13px;">बैन की गई UIDs:</b>
+          <div id="banListWrap" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="logoutAdmin()">Admin लॉगआउट करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Image Zoom -->
+  <div class="modal" id="lightboxModal" onclick="closeModal('lightboxModal')">
+    <img id="lightboxImg" src="" alt="Full Screen Preview">
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ======= OPTIONAL: FIREBASE CONFIG =======
+    // जब आप Firebase प्रोजेक्ट बना लें, तो यहाँ अपना firebaseConfig पेस्ट कर दें:
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const ADMIN_PIN = "1234";
+    const WA_NUMBER = "919411237714";
+
+    // State (localStorage)
+    let isAdmin = localStorage.getItem('tyt_admin') === 'true';
+    let currentUser = JSON.parse(localStorage.getItem('tyt_user') || 'null');
+    let banList = JSON.parse(localStorage.getItem('tyt_bans') || '["999999999"]');
+    let verifications = JSON.parse(localStorage.getItem('tyt_verifications') || '[]');
+    let chats = JSON.parse(localStorage.getItem('tyt_chats') || '[{"id":"1","name":"TYT Admin","text":"स्वागत है! जैसे ही टीम पूरी होगी, Room ID और Password यहाँ पिन कर दिया जाएगा।","admin":true,"pinned":true}]');
+    let killClaims = JSON.parse(localStorage.getItem('tyt_kills') || '[]');
+    let selectedMode = "Solo";
+    let selectedFee = 10;
+    let lastWaMsg = "";
+
+    function saveState() {
+      localStorage.setItem('tyt_admin', String(isAdmin));
+      localStorage.setItem('tyt_user', JSON.stringify(currentUser));
+      localStorage.setItem('tyt_bans', JSON.stringify(banList));
+      localStorage.setItem('tyt_verifications', JSON.stringify(verifications));
+      localStorage.setItem('tyt_chats', JSON.stringify(chats));
+      localStorage.setItem('tyt_kills', JSON.stringify(killClaims));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function scrollToEl(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('कॉपी नहीं हुआ'); }
+      document.body.removeChild(ta);
+    }
+
+    function openWhatsApp(message) {
+      const url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
+      window.open(url, '_blank');
+    }
+
+    function zoomImage(src) {
+      document.getElementById('lightboxImg').src = src;
+      openModal('lightboxModal');
+    }
+
+    function readImageFile(inputEl, callback) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) { callback(null); return; }
+      const reader = new FileReader();
+      reader.onload = function(e) { callback(e.target.result); };
+      reader.onerror = function() { callback(null); };
+      reader.readAsDataURL(file);
+    }
+
+    // Countdown Timer
+    let timerSecs = 45 * 60;
+    setInterval(() => {
+      if (timerSecs > 0) timerSecs--;
+      const h = Math.floor(timerSecs / 3600);
+      const m = Math.floor((timerSecs % 3600) / 60);
+      const s = timerSecs % 60;
+      document.getElementById('tHours').innerText = String(h).padStart(2, '0');
+      document.getElementById('tMins').innerText = String(m).padStart(2, '0');
+      document.getElementById('tSecs').innerText = String(s).padStart(2, '0');
+    }, 1000);
+
+    // Auth
+    function updateUserUI() {
+      const btn = document.getElementById('userBtn');
+      if (currentUser) {
+        btn.innerText = "👤 " + currentUser.name;
+      } else {
+        btn.innerText = "👤 लॉगिन";
+      }
+    }
+    function loginUser(method) {
+      const nameInput = document.getElementById('authName').value.trim();
+      const contactInput = document.getElementById('authContact').value.trim();
+      const finalName = nameInput || (method === 'Guest' ? 'Guest_' + Math.floor(100 + Math.random()*899) : method + '_Player');
+      currentUser = { name: finalName, method: method, contact: contactInput };
+      saveState();
+      updateUserUI();
+      closeModal('authModal');
+      showToast(method + ' से लॉगिन सफल: ' + finalName);
+    }
+
+    // Admin
+    function toggleAdminAuth() {
+      if (isAdmin) {
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminControlsBox').classList.remove('hidden');
+        renderBanList();
+      } else {
+        document.getElementById('adminLoginBox').classList.remove('hidden');
+        document.getElementById('adminControlsBox').classList.add('hidden');
+      }
+      openModal('adminModal');
+    }
+    function verifyAdminPin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        saveState();
+        updateAdminUI();
+        document.getElementById('adminPinInput').value = "";
+        showToast("Admin Mode चालू हो गया!");
+      } else {
+        showToast("गलत PIN! सही PIN डालें।");
+      }
+    }
+    function logoutAdmin() {
+      isAdmin = false;
+      saveState();
+      updateAdminUI();
+      closeModal('adminModal');
+      showToast("Admin Mode बंद हो गया।");
+    }
+    function updateAdminUI() {
+      document.getElementById('adminBadge1').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminBadge2').classList.toggle('hidden', !isAdmin);
+      document.getElementById('unpinBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminNavBtn').innerText = isAdmin ? "🛡️ Admin ON" : "🛡️ Admin";
+      if (isAdmin) {
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminControlsBox').classList.remove('hidden');
+      }
+      renderBanList();
+      renderVerifications();
+      renderChats();
+      renderKillClaims();
+    }
+
+    // Ban List
+    function addBanUid() {
+      const uid = document.getElementById('banUidInput').value.trim();
+      if (!uid) return;
+      if (!banList.includes(uid)) {
+        banList.push(uid);
+        saveState();
+        renderBanList();
+        showToast("UID " + uid + " को बैन कर दिया गया!");
+      }
+      document.getElementById('banUidInput').value = "";
+    }
+    function removeBanUid(uid) {
+      banList = banList.filter(x => x !== uid);
+      saveState();
+      renderBanList();
+      showToast("UID अनबैन हो गई।");
+    }
+    function renderBanList() {
+      const wrap = document.getElementById('banListWrap');
+      wrap.innerHTML = banList.length ? banList.map(u => `
+        <span class="badge badge-red">${u} <button style="background:none;color:#fff;font-weight:bold;margin-left:4px;" onclick="removeBanUid('${u}')">×</button></span>
+      `).join('') : '<span style="font-size:12px;color:var(--muted);">कोई UID बैन नहीं है।</span>';
+    }
+
+    // Join Modal
+    function openJoinModal(mode, fee) {
+      selectedMode = mode;
+      selectedFee = fee;
+      document.getElementById('joinTitle').innerText = "🎮 " + mode + " मैच जॉइन करें";
+      document.getElementById('joinFeeText').innerText = "एंट्री फीस: ₹" + fee + " • नीचे दिए QR पर पेमेंट करें";
+      document.getElementById('joinFormWrap').classList.remove('hidden');
+      document.getElementById('joinSuccessWrap').classList.add('hidden');
+      if (currentUser) document.getElementById('jIgn').value = currentUser.name;
+      openModal('joinModal');
+    }
+
+    function submitJoinForm(e) {
+      e.preventDefault();
+      const ign = document.getElementById('jIgn').value.trim();
+      const uid = document.getElementById('jUid').value.trim();
+      const wa = document.getElementById('jWa').value.trim();
+      const utr = document.getElementById('jUtr').value.trim();
+
+      if (banList.includes(uid)) {
+        showToast("🚫 यह UID परमानेंटली बैन है!");
+        return;
+      }
+
+      readImageFile(document.getElementById('jFile'), function(imgData) {
+        const entry = {
+          id: Date.now().toString(),
+          uid: uid,
+          ign: ign,
+          utr: utr,
+          mode: selectedMode,
+          img: imgData,
+          status: 'pending',
+          time: new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' })
+        };
+        verifications.unshift(entry);
+        saveState();
+        renderVerifications();
+
+        lastWaMsg = `नमस्ते TYT Arena! मैंने ${selectedMode} (₹${selectedFee}) के लिए पेमेंट कर दिया है।\nIGN: ${ign}\nUID: ${uid}\nWhatsApp: ${wa}\nUTR: ${utr}\nमैं पेमेंट स्क्रीनशॉट भेज रहा हूँ।`;
+
+        document.getElementById('sendWaConfirmBtn').onclick = () => openWhatsApp(lastWaMsg);
+        document.getElementById('copyWaMsgBtn').onclick = () => copyText(lastWaMsg, 'पूरा मैसेज कॉपी हो गया!');
+        document.getElementById('joinFormWrap').classList.add('hidden');
+        document.getElementById('joinSuccessWrap').classList.remove('hidden');
+        showToast("एंट्री सबमिट हो गई! अब WhatsApp पर स्क्रीनशॉट भेजें।");
+      });
+    }
+
+    // Verification Chat Box
+    function submitVerification(e) {
+      e.preventDefault();
+      const uid = document.getElementById('vUid').value.trim();
+      const utr = document.getElementById('vUtr').value.trim();
+      if (banList.includes(uid)) {
+        showToast("🚫 यह UID परमानेंटली बैन है!");
+        return;
+      }
+      readImageFile(document.getElementById('vFile'), function(imgData) {
+        verifications.unshift({
+          id: Date.now().toString(),
+          uid: uid,
+          ign: currentUser ? currentUser.name : 'Player',
+          utr: utr,
+          mode: 'Quick Verify',
+          img: imgData,
+          status: 'pending',
+          time: new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' })
+        });
+        saveState();
+        renderVerifications();
+        document.getElementById('vUid').value = "";
+        document.getElementById('vUtr').value = "";
+        document.getElementById('vFile').value = "";
+        showToast("वेरिफिकेशन के लिए भेज दिया गया!");
+      });
+    }
+
+    function setVerifyStatus(id, status) {
+      const item = verifications.find(x => x.id === id);
+      if (item) {
+        item.status = status;
+        saveState();
+        renderVerifications();
+        showToast(status === 'approved' ? "वेरीफाइड ✅ कर दिया गया!" : "रिजेक्ट ❌ कर दिया गया!");
+      }
+    }
+
+    function deleteVerification(id) {
+      verifications = verifications.filter(x => x.id !== id);
+      saveState();
+      renderVerifications();
+      showToast("एंट्री हटा दी गई।");
+    }
+
+    function renderVerifications() {
+      const box = document.getElementById('verifyList');
+      if (!verifications.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:20px;">अभी कोई UID नहीं आई है। नीचे से अपनी UID और UTR भेजें।</div>';
+        return;
+      }
+      box.innerHTML = verifications.map(v => {
+        let badge = '<span class="badge badge-orange">⏳ Pending</span>';
+        if (v.status === 'approved') badge = '<span class="badge badge-green">Verified ✅</span>';
+        if (v.status === 'rejected') badge = '<span class="badge badge-red">Rejected ❌</span>';
+        return `
+          <div class="msg">
+            <div class="msg-head">
+              <b>${v.ign} (${v.mode})</b>
+              <span>${badge} ${v.time}</span>
+            </div>
+            <div>UID: <b>${v.uid}</b> | UTR: <b>${v.utr}</b></div>
+            ${v.img ? `<img src="${v.img}" class="thumb" onclick="zoomImage('${v.img}')" alt="Screenshot">` : ''}
+            ${isAdmin ? `
+              <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                <button class="btn btn-green btn-sm" onclick="setVerifyStatus('${v.id}', 'approved')">✅ Approve</button>
+                <button class="btn btn-red btn-sm" onclick="setVerifyStatus('${v.id}', 'rejected')">❌ Reject</button>
+                <button class="btn btn-outline btn-sm" onclick="deleteVerification('${v.id}')">🗑️ हटाएँ</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Live Waiting Room Chat
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const newMsg = {
+        id: Date.now().toString(),
+        name: isAdmin ? 'TYT Admin' : (currentUser ? currentUser.name : 'Player'),
+        text: text,
+        admin: isAdmin,
+        pinned: isAdmin // Admin का मैसेज ऑटो-पिन होगा
+      };
+      if (isAdmin) chats.forEach(c => c.pinned = false);
+      chats.push(newMsg);
+      saveState();
+      renderChats();
+      input.value = "";
+    }
+
+    function pinChat(id) {
+      chats.forEach(c => c.pinned = (c.id === id));
+      saveState();
+      renderChats();
+      showToast("मैसेज ऊपर पिन हो गया!");
+    }
+
+    function unpinChat() {
+      chats.forEach(c => c.pinned = false);
+      saveState();
+      renderChats();
+    }
+
+    function deleteChat(id) {
+      chats = chats.filter(c => c.id !== id);
+      saveState();
+      renderChats();
+    }
+
+    function renderChats() {
+      const box = document.getElementById('chatList');
+      const pinned = chats.find(c => c.pinned);
+      const pBar = document.getElementById('pinnedBar');
+      if (pinned) {
+        document.getElementById('pinnedText').innerText = pinned.text;
+        pBar.style.display = 'flex';
+      } else {
+        pBar.style.display = 'none';
+      }
+      box.innerHTML = chats.map(c => `
+        <div class="msg ${c.admin ? 'admin-msg' : ''}">
+          <div class="msg-head">
+            <b>${c.admin ? '🛡️ ' + c.name : c.name}</b>
+            ${isAdmin ? `
+              <span>
+                <button class="btn btn-outline btn-sm" onclick="pinChat('${c.id}')">📌 Pin</button>
+                <button class="btn btn-outline btn-sm" onclick="deleteChat('${c.id}')">🗑️</button>
+              </span>
+            ` : ''}
+          </div>
+          <div>${c.text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 3+ Kill Free Entry Claims
+    function submitKillClaim(e) {
+      e.preventDefault();
+      const uid = document.getElementById('kUid').value.trim();
+      const kills = document.getElementById('kCount').value.trim();
+      readImageFile(document.getElementById('kFile'), function(imgData) {
+        if (!imgData) { showToast("कृपया स्क्रीनशॉट चुनें!"); return; }
+        killClaims.unshift({
+          id: Date.now().toString(),
+          uid: uid,
+          kills: kills,
+          img: imgData,
+          status: 'pending'
+        });
+        saveState();
+        renderKillClaims();
+        document.getElementById('kUid').value = "";
+        document.getElementById('kCount').value = "";
+        document.getElementById('kFile').value = "";
+        showToast("फ्री एंट्री क्लेम भेज दिया गया!");
+      });
+    }
+
+    function setKillStatus(id, status) {
+      const k = killClaims.find(x => x.id === id);
+      if (k) { k.status = status; saveState(); renderKillClaims(); }
+    }
+    function deleteKillClaim(id) {
+      killClaims = killClaims.filter(x => x.id !== id);
+      saveState();
+      renderKillClaims();
+    }
+
+    function renderKillClaims() {
+      const wrap = document.getElementById('killClaimsList');
+      wrap.innerHTML = killClaims.map(k => {
+        let badge = '<span class="badge badge-orange">Pending</span>';
+        if (k.status === 'approved') badge = '<span class="badge badge-green">Free Entry Approved ✅</span>';
+        if (k.status === 'rejected') badge = '<span class="badge badge-red">Rejected ❌</span>';
+        return `
+          <div class="msg">
+            <div class="msg-head"><b>UID: ${k.uid} • ${k.kills} Kills</b> ${badge}</div>
+            <img src="${k.img}" class="thumb" onclick="zoomImage('${k.img}')" alt="Match History">
+            ${isAdmin ? `
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <button class="btn btn-green btn-sm" onclick="setKillStatus('${k.id}', 'approved')">✅ Approve</button>
+                <button class="btn btn-red btn-sm" onclick="setKillStatus('${k.id}', 'rejected')">❌ Reject</button>
+                <button class="btn btn-outline btn-sm" onclick="deleteKillClaim('${k.id}')">🗑️ हटाएँ</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Init
+    updateUserUI();
+    updateAdminUI();
+  </script>
+</body>
+</html>
